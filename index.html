@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مترجم هوشمند</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --panel:     #161b22;
+      --border:    #30363d;
+      --accent:    #58a6ff;
+      --accent2:   #3fb950;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --danger:    #f85149;
+      --radius:    14px;
+      --font:      'Vazirmatn', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── HEADER ── */
+    header {
+      width: 100%;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      width: 100%;
+      max-width: 960px;
+      padding: 28px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── LANG BAR ── */
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-select {
+      flex: 1 1 160px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 0.9rem;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238b949e' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 12px center;
+    }
+
+    .lang-select:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .swap-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .swap-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ── PANELS ── */
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .panels { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 220px;
+    }
+
+    .panel-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 12px 16px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel textarea {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 1rem;
+      line-height: 1.65;
+      padding: 14px 16px;
+      resize: none;
+      outline: none;
+    }
+
+    .panel textarea::placeholder { color: var(--muted); }
+
+    .panel-output {
+      flex: 1;
+      padding: 14px 16px;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--text);
+      min-height: 130px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .panel-output.empty { color: var(--muted); font-style: italic; }
+
+    .panel-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .char-count { font-size: 0.75rem; color: var(--muted); }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-family: var(--font);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .copy-btn:hover { color: var(--accent2); border-color: var(--accent2); }
+    .copy-btn.copied { color: var(--accent2); border-color: var(--accent2); }
+
+    /* ── TRANSLATE BTN ── */
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .translate-btn {
+      flex: 1;
+      background: linear-gradient(135deg, var(--accent), #1f6feb);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px 24px;
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: opacity 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .translate-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .translate-btn:active { transform: translateY(0); }
+    .translate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .clear-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .clear-btn:hover { color: var(--danger); border-color: var(--danger); }
+
+    /* ── STATUS ── */
+    .status {
+      font-size: 0.82rem;
+      text-align: center;
+      min-height: 20px;
+      color: var(--muted);
+    }
+
+    .status.error { color: var(--danger); }
+    .status.ok    { color: var(--accent2); }
+
+    /* ── SPINNER ── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .translating .spinner { display: block; }
+    .translating .btn-text { display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: auto;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 12px;
+    }
+
+    /* ── AUTO-DETECT BADGE ── */
+    .detected-lang {
+      font-size: 0.72rem;
+      color: var(--accent);
+      display: none;
+      padding: 2px 0 6px 16px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">🌐</div>
+  <div>
+    <h1>مترجم هوشمند</h1>
+    <p>پشتیبانی از بیش از ۵۰ زبان زنده‌ی دنیا</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- LANG BAR -->
+  <div class="lang-bar">
+    <select class="lang-select" id="srcLang" onchange="onSrcChange()"></select>
+    <button class="swap-btn" onclick="swapLangs()" title="جابجایی زبان‌ها">⇄</button>
+    <select class="lang-select" id="tgtLang"></select>
+  </div>
+
+  <!-- PANELS -->
+  <div class="panels">
+
+    <div class="panel">
+      <div class="panel-label">متن ورودی</div>
+      <textarea id="inputText" placeholder="متن خود را اینجا بنویسید…" maxlength="4900"
+        oninput="updateCharCount()"></textarea>
+      <div class="detected-lang" id="detectedLang"></div>
+      <div class="panel-footer">
+        <span class="char-count" id="charCount">۰ / ۴۹۰۰</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">ترجمه</div>
+      <div class="panel-output empty" id="outputText">ترجمه اینجا نمایش داده می‌شود…</div>
+      <div class="panel-footer">
+        <span></span>
+        <button class="copy-btn" id="copyBtn" onclick="copyResult()" style="display:none">📋 کپی</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ACTION ROW -->
+  <div class="action-row">
+    <button class="translate-btn" id="translateBtn" onclick="doTranslate()">
+      <div class="spinner"></div>
+      <span class="btn-text">ترجمه کن ✦</span>
+    </button>
+    <button class="clear-btn" onclick="clearAll()">پاک کردن</button>
+  </div>
+
+  <div class="status" id="status"></div>
+
+</main>
+
+<footer>
+  ساخته‌شده با ❤️ &nbsp;|&nbsp; API: MyMemory (رایگان)
+</footer>
+
+<script>
+// ── LANGUAGE LIST ──────────────────────────────────────────────────
+const LANGUAGES = [
+  { code: "auto", name: "تشخیص خودکار 🔍" },
+  { code: "fa",   name: "فارسی 🇮🇷" },
+  { code: "en",   name: "انگلیسی 🇬🇧" },
+  { code: "ar",   name: "عربی 🇸🇦" },
+  { code: "tr",   name: "ترکی 🇹🇷" },
+  { code: "de",   name: "آلمانی 🇩🇪" },
+  { code: "fr",   name: "فرانسوی 🇫🇷" },
+  { code: "es",   name: "اسپانیایی 🇪🇸" },
+  { code: "it",   name: "ایتالیایی 🇮🇹" },
+  { code: "pt",   name: "پرتغالی 🇵🇹" },
+  { code: "ru",   name: "روسی 🇷🇺" },
+  { code: "zh",   name: "چینی ساده‌شده 🇨🇳" },
+  { code: "ja",   name: "ژاپنی 🇯🇵" },
+  { code: "ko",   name: "کره‌ای 🇰🇷" },
+  { code: "hi",   name: "هندی 🇮🇳" },
+  { code: "ur",   name: "اردو 🇵🇰" },
+  { code: "nl",   name: "هلندی 🇳🇱" },
+  { code: "pl",   name: "لهستانی 🇵🇱" },
+  { code: "sv",   name: "سوئدی 🇸🇪" },
+  { code: "no",   name: "نروژی 🇳🇴" },
+  { code: "da",   name: "دانمارکی 🇩🇰" },
+  { code: "fi",   name: "فنلاندی 🇫🇮" },
+  { code: "ro",   name: "رومانیایی 🇷🇴" },
+  { code: "cs",   name: "چکی 🇨🇿" },
+  { code: "hu",   name: "مجاری 🇭🇺" },
+  { code: "el",   name: "یونانی 🇬🇷" },
+  { code: "he",   name: "عبری 🇮🇱" },
+  { code: "id",   name: "اندونزیایی 🇮🇩" },
+  { code: "ms",   name: "مالایایی 🇲🇾" },
+  { code: "th",   name: "تایلندی 🇹🇭" },
+  { code: "vi",   name: "ویتنامی 🇻🇳" },
+  { code: "uk",   name: "اوکراینی 🇺🇦" },
+  { code: "bg",   name: "بلغاری 🇧🇬" },
+  { code: "sk",   name: "اسلواکی 🇸🇰" },
+  { code: "hr",   name: "کرواتی 🇭🇷" },
+  { code: "ca",   name: "کاتالانی" },
+  { code: "af",   name: "آفریکانس 🇿🇦" },
+  { code: "sq",   name: "آلبانیایی 🇦🇱" },
+  { code: "hy",   name: "ارمنی 🇦🇲" },
+  { code: "az",   name: "آذربایجانی 🇦🇿" },
+  { code: "bn",   name: "بنگالی 🇧🇩" },
+  { code: "bs",   name: "بوسنیایی 🇧🇦" },
+  { code: "lv",   name: "لتونیایی 🇱🇻" },
+  { code: "lt",   name: "لیتوانیایی 🇱🇹" },
+  { code: "sr",   name: "صربی 🇷🇸" },
+  { code: "sl",   name: "اسلوونیایی 🇸🇮" },
+  { code: "mk",   name: "مقدونی 🇲🇰" },
+  { code: "ka",   name: "گرجی 🇬🇪" },
+  { code: "sw",   name: "سواحلی 🇰🇪" },
+];
+
+// populate selects
+function buildSelects() {
+  const src = document.getElementById("srcLang");
+  const tgt = document.getElementById("tgtLang");
+
+  LANGUAGES.forEach(l => {
+    const o1 = new Option(l.name, l.code);
+    const o2 = new Option(l.name, l.code);
+    src.appendChild(o1);
+    if (l.code !== "auto") tgt.appendChild(o2);
+  });
+
+  src.value = "auto";
+  tgt.value = "en";
+}
+
+function onSrcChange() {
+  const src = document.getElementById("srcLang").value;
+  if (src !== "auto") {
+    document.getElementById("detectedLang").style.display = "none";
+  }
+}
+
+function swapLangs() {
+  const src = document.getElementById("srcLang");
+  const tgt = document.getElementById("tgtLang");
+
+  if (src.value === "auto") {
+    setStatus("برای جابجایی ابتدا زبان مبدأ را انتخاب کنید", "error");
+    return;
+  }
+
+  const srcVal = src.value;
+  const tgtVal = tgt.value;
+  const output = document.getElementById("outputText");
+  const input  = document.getElementById("inputText");
+
+  if (!output.classList.contains("empty") && output.textContent.trim()) {
+    const tmp = input.value;
+    input.value = output.textContent;
+    output.textContent = tmp;
+    if (!output.textContent.trim()) {
+      output.classList.add("empty");
+      output.textContent = "ترجمه اینجا نمایش داده می‌شود…";
+    } else {
+      output.classList.remove("empty");
+    }
+    updateCharCount();
+  }
+
+  src.value = tgtVal;
+  tgt.value = srcVal;
+}
+
+// ── CHAR COUNT ─────────────────────────────────────────────────────
+function updateCharCount() {
+  const len = document.getElementById("inputText").value.length;
+  document.getElementById("charCount").textContent =
+    toFarsiNum(len) + " / ۴۹۰۰";
+}
+
+function toFarsiNum(n) {
+  return String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+// ── STATUS ─────────────────────────────────────────────────────────
+function setStatus(msg, type = "") {
+  const el = document.getElementById("status");
+  el.textContent = msg;
+  el.className = "status " + type;
+}
+
+// ── TRANSLATE ──────────────────────────────────────────────────────
+async function doTranslate() {
+  const text = document.getElementById("inputText").value.trim();
+  if (!text) {
+    setStatus("لطفاً متنی وارد کنید", "error");
+    return;
+  }
+
+  const src = document.getElementById("srcLang").value;
+  const tgt = document.getElementById("tgtLang").value;
+
+  if (src !== "auto" && src === tgt) {
+    setStatus("زبان مبدأ و مقصد یکسان هستند", "error");
+    return;
+  }
+
+  const btn = document.getElementById("translateBtn");
+  btn.disabled = true;
+  btn.classList.add("translating");
+  setStatus("در حال ترجمه…");
+
+  const output = document.getElementById("outputText");
+  output.textContent = "";
+  output.classList.add("empty");
+  document.getElementById("copyBtn").style.display = "none";
+
+  try {
+    // Split long texts into chunks ≤ 500 chars at sentence/word boundaries
+    const chunks = splitText(text, 490);
+    const translated = [];
+
+    for (const chunk of chunks) {
+      const langPair = src === "auto" ? `en|${tgt}` : `${src}|${tgt}`;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${langPair}&de=translator@example.com`;
+
+      const res  = await fetch(url);
+      const data = await res.json();
+
+      if (data.responseStatus === 200 || data.responseStatus === "200") {
+        let t = data.responseData.translatedText;
+
+        // If auto-detect, show detected language
+        if (src === "auto" && data.responseData.detectedLanguage) {
+          const dl = data.responseData.detectedLanguage;
+          const found = LANGUAGES.find(l => l.code === dl);
+          const name  = found ? found.name : dl;
+          const dlEl  = document.getElementById("detectedLang");
+          dlEl.textContent = "🔍 زبان شناسایی‌شده: " + name;
+          dlEl.style.display = "block";
+        }
+
+        translated.push(t);
+      } else {
+        throw new Error(data.responseDetails || "خطای ترجمه");
+      }
+
+      // small delay to be polite to the API
+      if (chunks.length > 1) await sleep(300);
+    }
+
+    const finalText = translated.join(" ");
+    output.textContent = finalText;
+    output.classList.remove("empty");
+    document.getElementById("copyBtn").style.display = "inline-block";
+    setStatus("ترجمه با موفقیت انجام شد ✓", "ok");
+
+  } catch (err) {
+    output.textContent = "";
+    output.classList.add("empty");
+    output.textContent = "ترجمه اینجا نمایش داده می‌شود…";
+    setStatus("❌ خطا: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("translating");
+  }
+}
+
+// ── SPLIT TEXT ─────────────────────────────────────────────────────
+function splitText(text, maxLen) {
+  if (text.length <= maxLen) return [text];
+  const chunks = [];
+  let remaining = text;
+
+  while (remaining.length > maxLen) {
+    let cut = maxLen;
+    // try to cut at a sentence boundary
+    const sentBreak = remaining.lastIndexOf(".", cut);
+    const sentBreak2 = remaining.lastIndexOf("!", cut);
+    const sentBreak3 = remaining.lastIndexOf("?", cut);
+    const best = Math.max(sentBreak, sentBreak2, sentBreak3);
+    if (best > maxLen * 0.6) {
+      cut = best + 1;
+    } else {
+      // fall back to space
+      const spaceBreak = remaining.lastIndexOf(" ", cut);
+      if (spaceBreak > maxLen * 0.5) cut = spaceBreak + 1;
+    }
+    chunks.push(remaining.slice(0, cut).trim());
+    remaining = remaining.slice(cut).trim();
+  }
+
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── COPY ───────────────────────────────────────────────────────────
+async function copyResult() {
+  const text = document.getElementById("outputText").textContent;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById("copyBtn");
+    btn.textContent = "✅ کپی شد";
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = "📋 کپی";
+      btn.classList.remove("copied");
+    }, 2000);
+  } catch {
+    setStatus("کپی ممکن نشد — متن را دستی انتخاب کنید", "error");
+  }
+}
+
+// ── CLEAR ──────────────────────────────────────────────────────────
+function clearAll() {
+  document.getElementById("inputText").value = "";
+  const out = document.getElementById("outputText");
+  out.textContent = "ترجمه اینجا نمایش داده می‌شود…";
+  out.classList.add("empty");
+  document.getElementById("copyBtn").style.display = "none";
+  document.getElementById("detectedLang").style.display = "none";
+  document.getElementById("status").textContent = "";
+  updateCharCount();
+}
+
+// ── KEYBOARD SHORTCUT: Ctrl+Enter ─────────────────────────────────
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    doTranslate();
+  }
+});
+
+// ── INIT ───────────────────────────────────────────────────────────
+buildSelects();
+updateCharCount();
+</script>
+</body>
+</html>
